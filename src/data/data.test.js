@@ -10,6 +10,8 @@ import {
   nyttKlassekart,
   oppdaterKlassekart,
   opprettElevliste,
+  rotasjonStartFor,
+  settRotasjonStart,
   slettElevliste,
   slettKlassekart,
   tolkNavneliste,
@@ -26,6 +28,7 @@ import {
   settKlasseoppsett,
 } from '../logikk/grupper.js';
 import { effektivtOppsett, lagMal, standardKlasseoppsett } from '../logikk/maler.js';
+import { rollerForPlass, ukeforskyvning } from '../logikk/roller.js';
 
 function minnelager() {
   const m = new Map();
@@ -277,5 +280,51 @@ describe('lagring, eksport og import', () => {
     expect(data.klassekart[0].bordgrupper[0].plasser).toHaveLength(5);
     expect(data.innstillinger.rotasjonStart).toBe('2026-10-05');
     expect(data.innstillinger.onsketGruppestorrelse).toBe(1);
+  });
+});
+
+describe('rollerotasjon per klassekart', () => {
+  // Appen tas i bruk i uke 34, og et nytt klassekart lages i uke 45.
+  const forsteGang = () => opprettElevliste(lagStandarddata('2026-08-17'), '7A', ['A', 'B', 'C', 'D'], '2026-08-17');
+
+  it('starter et nytt klassekart i uka det lages, så plass og rolle er like den første uka', () => {
+    const data = nyttKlassekart(forsteGang(), 'Etter høstferien', '2026-11-04');
+    const kart = aktivtKlassekart(data);
+    expect(kart.rotasjonStart).toBe('2026-11-02');
+    const k = ukeforskyvning(rotasjonStartFor(data, kart), '2026-11-06', []);
+    expect(k).toBe(0);
+    expect([1, 2, 3, 4].map((plass) => rollerForPlass(plass, 4, k))).toEqual([[1], [2], [3], [4]]);
+  });
+
+  it('lar det første kartet fortsette sin egen rotasjon', () => {
+    const data = nyttKlassekart(forsteGang(), 'Etter høstferien', '2026-11-04');
+    const forste = data.klassekart[0];
+    expect(rotasjonStartFor(data, forste)).toBe('2026-08-17');
+    expect(ukeforskyvning(rotasjonStartFor(data, forste), '2026-11-06', [])).toBe(11);
+  });
+
+  it('gir eldre kart uten egen startuke den felles, så rollene ikke flytter seg', () => {
+    const gammel = structuredClone(forsteGang());
+    delete gammel.klassekart[0].rotasjonStart;
+    gammel.innstillinger.rotasjonStart = '2026-09-02';
+    expect(normaliser(gammel).klassekart[0].rotasjonStart).toBe('2026-08-31');
+  });
+
+  it('lar en kopi beholde rotasjonen til originalen', () => {
+    const data = forsteGang();
+    const kopi = dupliserKlassekart(data, data.innstillinger.aktivtKlassekartId, 'Kopi', '2026-11-04');
+    expect(aktivtKlassekart(kopi).rotasjonStart).toBe('2026-08-17');
+  });
+
+  it('endrer startuka bare for det valgte kartet', () => {
+    let data = nyttKlassekart(forsteGang(), 'Nytt', '2026-11-04');
+    data = settRotasjonStart(data, data.klassekart[1].id, '2026-11-12');
+    expect(data.klassekart[1].rotasjonStart).toBe('2026-11-09');
+    expect(data.klassekart[0].rotasjonStart).toBe('2026-08-17');
+  });
+
+  it('tar med startuka gjennom lagring og import', () => {
+    const data = nyttKlassekart(forsteGang(), 'Nytt', '2026-11-04');
+    expect(tolkImport(JSON.stringify(data)).klassekart.map((k) => k.rotasjonStart)).toEqual(['2026-08-17', '2026-11-02']);
   });
 });

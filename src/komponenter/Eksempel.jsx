@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { aktivElevliste, aktivtKlassekart } from '../data/operasjoner.js';
+import { aktivElevliste, aktivtKlassekart, rotasjonStartFor } from '../data/operasjoner.js';
 import { effektivtOppsett } from '../logikk/maler.js';
 import { gruppeRotasjon } from '../logikk/orientering.js';
 import { ukeforskyvning } from '../logikk/roller.js';
@@ -15,8 +15,8 @@ function Kartbilde({ data }) {
   const kart = aktivtKlassekart(data);
   const elever = aktivElevliste(data).elever;
   const navn = useMemo(() => new Map(elever.map((e) => [e.id, e.navn])), [elever]);
-  const { rom, rotasjonStart, ferier } = data.innstillinger;
-  const rolleuke = ukeforskyvning(rotasjonStart, iDag(), ferier);
+  const { rom, ferier } = data.innstillinger;
+  const rolleuke = ukeforskyvning(rotasjonStartFor(data, kart), iDag(), ferier);
   const rollefarger = rotasjonsroller(data).map((r) => r.farge);
   const W = rom.bredde * SKALA;
   const L = rom.lengde * SKALA;

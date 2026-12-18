@@ -5,7 +5,7 @@ import { nyId } from './id.js';
 import { beregnGruppestorrelser, gruppenavn, lagBordgrupper, synkLangArm } from '../logikk/grupper.js';
 import { standardKlasseoppsett } from '../logikk/maler.js';
 import { finnElev, ryddUkjenteElever } from '../logikk/tildeling.js';
-import { iDag } from '../logikk/uke.js';
+import { iDag, mandagForDato } from '../logikk/uke.js';
 
 const medInnstillinger = (data, endring) => ({
   ...data,
@@ -126,6 +126,8 @@ export function standardKartnavn(data) {
  * Nytt klassekart for den aktive elevlista, med grupper etter prinsippet.
  * Layoutene læreren har valgt i det aktive kartet, gjelder også det nye, og
  * er automatisk orientering slått av der, står de nye gruppene rett.
+ * Rollerotasjonen starter i uka kartet lages, så plassnummer og rollenummer
+ * er like den første uka.
  */
 export function nyttKlassekart(data, navn, dato = iDag()) {
   const liste = aktivElevliste(data);
@@ -138,6 +140,7 @@ export function nyttKlassekart(data, navn, dato = iDag()) {
     navn: navn.trim() || 'Klassekart',
     elevlisteId: liste.id,
     opprettet: dato,
+    rotasjonStart: mandagForDato(dato),
     visGruppenavn: true,
     oppsett,
     bordgrupper: lagBordgrupper(storrelser, data.innstillinger.rom, {
@@ -188,6 +191,16 @@ export function oppdaterKlassekart(data, kartId, endring) {
     ...data,
     klassekart: data.klassekart.map((k) => (k.id === kartId ? synkLangArm(endring(k)) : k)),
   };
+}
+
+/** Mandagen rollerotasjonen i kartet regnes fra. Eldre kart uten egen bruker den felles. */
+export function rotasjonStartFor(data, kart) {
+  return kart?.rotasjonStart ?? data.innstillinger.rotasjonStart;
+}
+
+/** Ny startuke for rollerotasjonen i ett klassekart. */
+export function settRotasjonStart(data, kartId, rotasjonStart) {
+  return oppdaterKlassekart(data, kartId, (k) => ({ ...k, rotasjonStart: mandagForDato(rotasjonStart) }));
 }
 
 export function oppdaterInnstillinger(data, endring) {

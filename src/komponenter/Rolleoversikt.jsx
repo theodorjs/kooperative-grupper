@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { aktivtKlassekart, elevlisteForKart, oppdaterInnstillinger } from '../data/operasjoner.js';
+import { aktivtKlassekart, elevlisteForKart, rotasjonStartFor, settRotasjonStart } from '../data/operasjoner.js';
 import {
   ferieForUke,
   flyttRotasjonStart,
@@ -31,7 +31,8 @@ export default function Rolleoversikt({ data, endre, gaTil }) {
   const utskrift = useUtskrift('landscape');
   const kart = aktivtKlassekart(data);
   const liste = elevlisteForKart(data, kart);
-  const { rotasjonStart, ferier } = data.innstillinger;
+  const { ferier } = data.innstillinger;
+  const rotasjonStart = rotasjonStartFor(data, kart);
   const roller = rotasjonsroller(data);
 
   const mandag = leggTilDager(mandagForDato(iDag()), 7 * ukeforskyvningVisning);
@@ -42,11 +43,12 @@ export default function Rolleoversikt({ data, endre, gaTil }) {
   const tettere = rader.reduce((sum, r) => sum + Math.max(...ROLLENUMRE.map((n) => r.celler[n].length || 1)), 0) > 9;
 
   const juster = (steg) =>
-    endre((d) =>
-      oppdaterInnstillinger(d, {
-        rotasjonStart: flyttRotasjonStart(d.innstillinger.rotasjonStart, mandag, d.innstillinger.ferier, steg),
-      }),
-    );
+    endre((d) => {
+      const aktivt = aktivtKlassekart(d);
+      if (!aktivt) return d;
+      const ny = flyttRotasjonStart(rotasjonStartFor(d, aktivt), mandag, d.innstillinger.ferier, steg);
+      return settRotasjonStart(d, aktivt.id, ny);
+    });
 
   return (
     <div className={`rolleside ${utskrift.papirklasse}`}>
