@@ -32,7 +32,8 @@ Klassekart og rolleoversikt kan skrives ut eller lagres som PDF.
    plassnummerering. Elevene blir sittende på plassnummeret sitt når layouten byttes. **Vis gruppenavn** slår
    navnene på kartet av og på. En låst elev blir sittende ved tilfeldig fordeling. Navnene på pultene leses fra
    elevens side, men snus hvis de ellers ville stått opp ned på kartet; stolen viser hvilken vei eleven sitter.
-3. **Denne uka:** rolleoversikten. Plassnummeret er fast, rollen roterer hver mandag. Rotasjonen står stille i
+3. **Denne uka:** rolleoversikten. Plassnummeret er fast, rollen roterer hver mandag. Hvert klassekart har sin egen
+   rotasjon, som starter i uka kartet lages, så plassnummer og rollenummer er like den første uka. Rotasjonen står stille i
    ferieuker (uker der minst tre av fem skoledager er ferie), og uka etter ferien får elevene nye roller.
 4. **Skriv ut** lar deg velge A4 eller A3: stående for klassekartet og liggende for rolleoversikten. I A3 blir
    rolleoversikten skrevet med større skrift. Velg «Lagre som PDF» i utskriftsdialogen for å lage PDF. Noen skrivere

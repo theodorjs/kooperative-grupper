@@ -8,6 +8,7 @@ import {
   nyttKlassekart,
   oppdaterInnstillinger,
   oppdaterKlassekart,
+  rotasjonStartFor,
   slettKlassekart,
   standardKartnavn,
   velgKlassekart,
@@ -207,7 +208,7 @@ export default function Klassekart({ data, endre }) {
   const kart = aktivtKlassekart(data);
   const liste = kart ? elevlisteForKart(data, kart) : aktivElevliste(data);
   const elever = useMemo(() => liste?.elever ?? [], [liste]);
-  const { rom, onsketGruppestorrelse, rotasjonStart, ferier } = data.innstillinger;
+  const { rom, onsketGruppestorrelse, ferier } = data.innstillinger;
 
   const [valgtId, setValgtId] = useState(null);
   const [visRoller, setVisRoller] = useState(false);
@@ -218,7 +219,7 @@ export default function Klassekart({ data, endre }) {
 
   const idag = iDag();
   const ferie = ferieForUke(idag, ferier);
-  const rolleuke = visRoller && !ferie ? ukeforskyvning(rotasjonStart, idag, ferier) : null;
+  const rolleuke = visRoller && !ferie ? ukeforskyvning(rotasjonStartFor(data, kart), idag, ferier) : null;
   const roller = rotasjonsroller(data);
   const rollefarger = roller.map((r) => r.farge);
   const navn = useMemo(() => new Map(elever.map((e) => [e.id, e.navn])), [elever]);

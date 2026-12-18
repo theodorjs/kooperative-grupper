@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { FERIEKILDE, settFerieimport } from '../data/ferieimport.js';
 import { brukFargetema, lagreFargetema, lesFargetema } from '../data/fargetema.js';
 import { nyId } from '../data/id.js';
-import { oppdaterInnstillinger } from '../data/operasjoner.js';
+import { aktivtKlassekart, oppdaterInnstillinger, rotasjonStartFor, settRotasjonStart } from '../data/operasjoner.js';
 import { aktivSkole } from '../data/skoletema.js';
 import { flyttRotasjonStart } from '../logikk/roller.js';
-import { erGyldigDato, formaterDato, iDag, mandagForDato, ukeoverskrift } from '../logikk/uke.js';
+import { erGyldigDato, formaterDato, iDag, ukeoverskrift } from '../logikk/uke.js';
 import { BackupKnapp, DelKlasseKnapp, ImportKnapp } from './Datafil.jsx';
 import Info from './Info.jsx';
 
@@ -149,12 +149,11 @@ export default function Innstillinger({ data, endre, onImportert, eksempel = fal
   const sett = (endring) => endre((d) => oppdaterInnstillinger(d, endring));
   const idag = iDag();
 
-  const juster = (steg) =>
-    endre((d) =>
-      oppdaterInnstillinger(d, {
-        rotasjonStart: flyttRotasjonStart(d.innstillinger.rotasjonStart, idag, d.innstillinger.ferier, steg),
-      }),
-    );
+  // Rotasjonen hører til det aktive klassekartet. Hvert kart starter i uka det ble laget.
+  const kart = aktivtKlassekart(data);
+  const rotasjonStart = rotasjonStartFor(data, kart);
+  const settStart = (start) => endre((d) => (kart ? settRotasjonStart(d, kart.id, start) : d));
+  const juster = (steg) => settStart(flyttRotasjonStart(rotasjonStart, idag, inn.ferier, steg));
 
   return (
     <div className="innstillinger">
@@ -206,24 +205,31 @@ export default function Innstillinger({ data, endre, onImportert, eksempel = fal
 
       <section className="kort">
         <h2>Rollerotasjon</h2>
+        {kart && (
+          <p className="dempet liten">
+            Gjelder klassekartet «{kart.navn}». Et nytt klassekart starter rotasjonen i uka det lages, så plassnummer og
+            rollenummer er like den første uka.
+          </p>
+        )}
         <div className="skjema rutenett">
           <label>
             Startuke (plass 1 har første rolle)
             <input
               type="date"
-              value={inn.rotasjonStart}
-              onChange={(e) => erGyldigDato(e.target.value) && sett({ rotasjonStart: mandagForDato(e.target.value) })}
+              value={rotasjonStart}
+              disabled={!kart}
+              onChange={(e) => erGyldigDato(e.target.value) && settStart(e.target.value)}
             />
           </label>
         </div>
         <p>
-          Startuke: <strong>{ukeoverskrift(inn.rotasjonStart)}</strong>. Rollene bytter hver mandag.
+          Startuke: <strong>{ukeoverskrift(rotasjonStart)}</strong>. Rollene bytter hver mandag.
         </p>
         <div className="knapperad">
-          <button type="button" onClick={() => juster(-1)}>
+          <button type="button" onClick={() => juster(-1)} disabled={!kart}>
             Én uke tilbake
           </button>
-          <button type="button" onClick={() => juster(1)}>
+          <button type="button" onClick={() => juster(1)} disabled={!kart}>
             Én uke frem
           </button>
           <span className="dempet liten">Flytter startuka slik at rollene denne uka hopper ett steg.</span>

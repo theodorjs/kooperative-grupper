@@ -101,6 +101,9 @@ export function normaliser(data) {
       .map((e) => ({ id: e.id, navn: tekst(e.navn) })),
   }));
 
+  // Eldre kart har ingen egen startuke. De får den felles, så rollene ikke flytter seg.
+  const felles = erGyldigDato(inn.rotasjonStart) ? mandagForDato(inn.rotasjonStart) : standard.innstillinger.rotasjonStart;
+
   const klassekart = data.klassekart.filter(erObjekt).map((k, i) =>
     synkLangArm(
       langArmForKlassen(k, {
@@ -108,6 +111,7 @@ export function normaliser(data) {
         navn: tekst(k.navn, 'Klassekart'),
         elevlisteId: tekst(k.elevlisteId),
         opprettet: erGyldigDato(k.opprettet) ? k.opprettet : iDag(),
+        rotasjonStart: erGyldigDato(k.rotasjonStart) ? mandagForDato(k.rotasjonStart) : felles,
         visGruppenavn: k.visGruppenavn !== false,
         oppsett: normaliserKlasseoppsett(k.oppsett),
         bordgrupper: (Array.isArray(k.bordgrupper) ? k.bordgrupper : []).filter(erObjekt).map(normaliserGruppe),
